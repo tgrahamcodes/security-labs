@@ -1,5 +1,7 @@
 # You Had Me at Alert()
 
+A Cross Site Scripting lab to show just how powerful it can be.
+
 ## Table of Contents
 
 1. Overview
