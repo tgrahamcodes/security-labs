@@ -7,9 +7,11 @@
 
 | Lab | Status | Topics |
 |-----|--------|--------|
-| [Exploit Dev — Vulnserver BOF](./exploit-dev-bof) | ✅ Complete | buffer overflow, EIP control, shellcode |
-| [Active Directory Attacks](./active-directory-attack-lab) | ✅ Complete | AD, kerberoasting, lateral movement |
-| [Wireless Cracking](./wireless-cracking) | 🔄 In Progress | aircrack, airodump, hashcat |
+| [TRUN to the Dark Side](./TRUN-to-the-dark-side) | ✅ Complete | buffer overflow, EIP control, shellcode |
+| [Thank You for Your Service (Account)](./thank-you-for-your-service(account)) | ✅ Complete | AD, kerberoasting, lateral movement |
+| [Four Frames and a Funeral](./four-frames-and-a-funeral) | 🔄 In Progress | aircrack, airodump, hashcat |
 | [Guilty Until Proven Innocent](./guilty-until-proven-innocent) | ✅ Complete | malware analysis, OSINT, RE |
-| [BeEF XSS](./beef-xss) | 🔄 In Progress | XSS, session hijacking |
-| [Home SOC — Repurposed Hardware](./home-soc) | 🔄 In Progress | pi-hole, unbound, wireguard, suricata, zeek, elastic stack, SIEM, and more!  |
+| [You had Me at alert()](./you-had-me-at-alert()) | 🔄 In Progress | XSS, session hijacking |
+| [There's No Place Like 127.0.0.1](./there-is-no-place-like-127.0.0.1) | 🔄 In Progress | openwrt, pi-hole, wireguard, wazuh, and more!  |
+| [No Source, No Problem](./no-source-no-problem) | 🔒 Coming soon... | IDA/Ghidra, Volatility
+| [The Unallocated Truth](./the-unallocated-truth) | 🔒 Coming soon... | Autopsy
