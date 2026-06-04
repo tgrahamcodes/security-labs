@@ -6,6 +6,7 @@ This project documents a wireless penetration testing lab focused on capturing t
 
 ## Prerequisites
 
+- A dummy setup router from our area using their *extremely* complicated passwords, I mean it's a tad more difficult than using a password we know will end up cracked in 11 seconds. So I have an extra netgear router plugged in, and I'm using that as the target.
 - You will need a Wi-Fi adapter that is capable of using monitor mode in oder to inject packets.
 - Use linux, and you will need the software: airodump-ng, aircrack-ng, aireplay-ng and airmon-ng.
 

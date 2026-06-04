@@ -1,0 +1,197 @@
+
+Stored XSS injection into DVWA
+        ↓
+Browser hooked via hook.js
+        ↓
+Cookie theft (PHPSESSID, security level)
+        ↓
+Social network session detection (Twitter)
+        ↓
+Internal port scan (80, 3306)
+        ↓
+Fake Facebook credential harvest (Pretty Theft)
+        ↓
+Fake notification bar → payload delivery
+        ↓
+Meterpreter reverse shell → root
+
+
+
+
+
+sudo apt install -y php php-mysqli php-gd mariadb-server git nginx
+
+sudo systemctl start mariadb
+sudo systemctl start nginx
+
+sudo git clone https://github.com/digininja/DVWA.git /var/www/html/dvwa
+sudo cp /var/www/html/dvwa/config/config.inc.php.dist /var/www/html/dvwa/config/config.inc.php
+
+sudo mysql -e "CREATE DATABASE dvwa; CREATE USER 'dvwa'@'localhost' IDENTIFIED BY 'p@ssw0rd'; GRANT ALL ON dvwa.* TO 'dvwa'@'localhost'; FLUSH PRIVILEGES;"
+
+sudo tee /etc/nginx/sites-available/dvwa <<EOF
+server {
+    listen 80;
+    server_name localhost;
+    root /var/www/html/dvwa;
+    index index.php index.html;
+
+    location / {
+        try_files \$uri \$uri/ =404;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+    }
+}
+EOF
+
+
+
+# enable
+
+sudo ln -sf /etc/nginx/sites-available/dvwa /etc/nginx/sites-enabled/dvwa
+
+
+
+
+Get-Cookie
+
+data: cookie=security=low; PHPSESSID=7503c12c49d7cfecb6b6dfe736086f8c; BEEFHOOK=LmtC7uphiaNrA7H820b8dWyzebBStMqR3j0rcj3XVgMqulgflDNsxDVLh4P1B2x56j1oygcTfNeITeBu
+
+PHPSESSID = 7503c12c49d7cfecb6b6dfe736086f8c
+
+
+Cookie Flag
+
+When you cannot steal someones cookie?
+HttpOnly Blocks JS access
+SecureOnly sent over HTTPS
+SameSite=Strict Blocks cross-site sending
+
+Trying in DVWA itself...
+
+`document.cookie = "PHPSESSID=7503c12c49d7cfecb6b6dfe736086f8c; path=/";`
+
+"Session hijack was attempted but mitigated by the HttpOnly flag on PHPSESSID. This demonstrates why HttpOnly is a critical cookie security attribute even with a fully stolen cookie value, the browser enforcement prevents JavaScript-based session replacement."
+
+For your write-up this is gold — you've now demonstrated that from a single XSS hook you can:
+
+Steal session cookies
+Detect what social networks the victim is logged into
+All silently, zero user interaction
+
+
+
+
+FB Screenshot
+
+"BeEF Pretty Theft module injecting a spoofed Facebook credential dialog into the victim browser via stored XSS. Credentials entered are exfiltrated to the attacker's C2 panel."
+
+
+staritng metasploit bridge with beef
+
+```bash
+sudo msfrpcd -P abc123 -S -u msf -p 55552
+```
+
+```bash
+sudo beef-xss
+```
+
+
+
+```
+
+   #   Name                                                                                      Disclosure Date  Rank       Check  Description
+   -   ----                                                                                      ---------------  ----       -----  -----------
+   0   exploit/windows/browser/apple_quicktime_texml_font_table                                  2012-11-07       normal     No     Apple QuickTime 7.7.2 TeXML Style Element font-table Field Stack Buffer Overflow
+   1     \_ target: Automatic                                                                    .                .          .      .
+   2     \_ target: IE 6 on Windows XP SP3                                                       .                .          .      .
+   3     \_ target: Firefox 3.5 on Windows XP SP3                                                .                .          .      .
+   4     \_ target: Firefox 3.5.1 on Windows XP SP3                                              .                .          .      .
+   5   exploit/linux/http/control_web_panel_api_cmd_exec                                         2025-12-16       excellent  Yes    Control Web Panel /admin/index.php Unauthenticated RCE
+   6     \_ target: Unix Command                                                                 .                .          .      .
+   7     \_ target: Linux Dropper                                                                .                .          .      .
+   8   exploit/multi/browser/firefox_svg_plugin                                                  2013-01-08       excellent  No     Firefox 17.0.1 Flash Privileged Code Injection
+   9     \_ target: Universal (Javascript XPCOM Shell)                                           .                .          .      .
+   10    \_ target: Native Payload                                                               .                .          .      .
+   11  exploit/multi/browser/firefox_escape_retval                                               2009-07-13       normal     No     Firefox 3.5 escape() Return Value Memory Corruption
+   12    \_ target: Firefox 3.5.0 on Windows XP SP0-SP3                                          .                .          .      .
+   13    \_ target: Firefox 3.5.0 on Mac OS X 10.5.7 (Intel)                                     .                .          .      .
+   14  exploit/multi/browser/firefox_proto_crmfrequest                                           2013-08-06       excellent  No     Firefox 5.0 - 15.0.1 __exposedProps__ XCS Code Execution
+   15    \_ target: Universal (Javascript XPCOM Shell)                                           .                .          .      .
+   16    \_ target: Native Payload                                                               .                .          .      .
+   17  exploit/windows/browser/mozilla_attribchildremoved                                        2011-12-06       average    No     Firefox 8/9 AttributeChildRemoved() Use-After-Free
+   18    \_ target: Automatic                                                                    .                .          .      .
+   19    \_ target: Windows XP - Firefox 8 / 8.0.1                                               .                .          .      .
+   20    \_ target: Windows XP - Firefox 9                                                       .                .          .      .
+   21    \_ target: Windows XP - Firefox 9.0.1                                                   .                .          .      .
+   22  exploit/firefox/local/exec_shellcode                                                      2014-03-10       excellent  No     Firefox Exec Shellcode from Privileged Javascript Shell
+   23  exploit/multi/browser/firefox_pdfjs_privilege_escalation                                  2015-03-31       manual     No     Firefox PDF.js Privileged Javascript Injection
+   24    \_ target: Universal (Javascript XPCOM Shell)                                           .                .          .      .
+   25    \_ target: Native Payload                                                               .                .          .      .
+   26  exploit/multi/browser/firefox_proxy_prototype                                             2014-01-20       manual     No     Firefox Proxy Prototype Privileged Javascript Injection
+   27    \_ target: Universal (Javascript XPCOM Shell)                                           .                .          .      .
+   28    \_ target: Native Payload                                                               .                .          .      .
+   29  exploit/multi/browser/firefox_webidl_injection                                            2014-03-17       excellent  No     Firefox WebIDL Privileged Javascript Injection
+   30    \_ target: Universal (Javascript XPCOM Shell)                                           .                .          .      .
+   31    \_ target: Native Payload                                                               .                .          .      .
+   32  exploit/windows/browser/mozilla_firefox_xmlserializer                                     2013-01-08       normal     No     Firefox XMLSerializer Use After Free
+   33  exploit/multi/browser/firefox_queryinterface                                              2006-02-02       normal     No     Firefox location.QueryInterface() Code Execution
+   34    \_ target: Firefox 1.5.0.0 Mac OS X                                                     .                .          .      .
+   35    \_ target: Firefox 1.5.0.0 Linux                                                        .                .          .      .
+   36  exploit/windows/browser/firefox_smil_uaf                                                  2016-11-30       normal     No     Firefox nsSMILTimeContainer::NotifyTimeChange() RCE
+   37  exploit/windows/browser/mozilla_nssvgvalue                                                2011-12-06       average    No     Firefox nsSVGValue Out-of-Bounds Access Vulnerability
+   38    \_ target: Automatic                                                                    .                .          .      .
+   39    \_ target: Windows XP - Firefox 7                                                       .                .          .      .
+   40    \_ target: Windows XP - Firefox 8 (<= 8.0.1)                                            .                .          .      .
+   41  exploit/windows/browser/mozilla_firefox_onreadystatechange                                2013-06-25       normal     No     Firefox onreadystatechange Event DocumentViewerImpl Use After Free
+   42  exploit/multi/browser/firefox_tostring_console_injection                                  2013-05-14       excellent  No     Firefox toString console.time Privileged Javascript Injection
+   43    \_ target: Universal (Javascript XPCOM Shell)                                           .                .          .      .
+   44    \_ target: Native Payload                                                               .                .          .      .
+   45  exploit/windows/browser/foxit_reader_plugin_url_bof                                       2013-01-07       normal     No     Foxit Reader Plugin URL Processing Buffer Overflow
+   46    \_ target: Automatic                                                                    .                .          .      .
+   47    \_ target: Windows 7 SP1 / Firefox 18 / Foxit Reader 5.4.4.11281                        .                .          .      .
+   48  exploit/multi/handler                                                                     .                manual     No     Generic Payload Handler
+   49  exploit/windows/browser/mozilla_nstreerange                                               2011-02-02       normal     No     Mozilla Firefox "nsTreeRange" Dangling Pointer Vulnerability
+   50    \_ target: Auto (Direct attack against Windows XP, otherwise through Java, if enabled)  .                .          .      .
+   51    \_ target: Firefox Runtime, fails with ASLR                                             .                .          .      .
+   52    \_ target: Java Runtime (7.10.3052.4), best against ASLR                                .                .          .      .
+   53    \_ target: Java JVM (20.1.0.02)                                                         .                .          .      .
+   54    \_ target: Java Regutils (6.0.260.3)                                                    .                .          .      .
+   55  exploit/osx/browser/mozilla_mchannel                                                      2011-05-10       normal     No     Mozilla Firefox 3.6.16 mChannel Use-After-Free
+   56  exploit/windows/browser/mozilla_mchannel                                                  2011-05-10       normal     No     Mozilla Firefox 3.6.16 mChannel Use-After-Free Vulnerability
+   57    \_ target: Automatic                                                                    .                .          .      .
+   58    \_ target: Firefox 3.6.16 on Windows XP SP3                                             .                .          .      .
+   59    \_ target: Firefox 3.6.16 on Windows 7 + Java                                           .                .          .      .
+   60  exploit/windows/browser/mozilla_reduceright                                               2011-06-21       normal     No     Mozilla Firefox Array.reduceRight() Integer Overflow
+   61    \_ target: Automatic                                                                    .                .          .      .
+   62    \_ target: Mozilla Firefox 3.6.16 (no JAVA)                                             .                .          .      .
+   63    \_ target: Mozilla Firefox 3.6.16 (JAVA)                                                .                .          .      .
+   64  exploit/multi/browser/firefox_xpi_bootstrapped_addon                                      2007-06-27       excellent  No     Mozilla Firefox Bootstrapped Addon Social Engineering Code Execution
+   65    \_ target: Universal (Javascript XPCOM Shell)                                           .                .          .      .
+   66    \_ target: Native Payload                                                               .                .          .      .
+   67  exploit/windows/browser/mozilla_interleaved_write                                         2010-10-25       normal     No     Mozilla Firefox Interleaved document.write/appendChild Memory Corruption
+   68  exploit/multi/browser/mozilla_navigatorjava                                               2006-07-25       normal     No     Mozilla Suite/Firefox Navigator Object Code Execution
+   69    \_ target: Firefox 1.5.0.4 Windows x86                                                  .                .          .      .
+   70    \_ target: Firefox 1.5.0.4 Linux x86                                                    .                .          .      .
+   71    \_ target: Firefox 1.5.0.4 Mac OS X PPC                                                 .                .          .      .
+   72    \_ target: Firefox 1.5.0.4 Mac OS X x86                                                 .                .          .      .
+   73  exploit/multi/browser/mozilla_compareto                                                   2005-07-13       normal     No     Mozilla Suite/Firefox compareTo() Code Execution
+   74  exploit/multi/persistence/ssh_key                                                         1995-07-01       excellent  Yes    SSH Key Persistence
+   75  exploit/multi/hams/steamed                                                                2018-04-01       manual     No     Steamed Hams
+   76    \_ target: An Unforgettable Luncheon                                                    .                .          .      .
+   77    \_ target: Legitimate Theater                                                           .                .          .      .
+   78  exploit/windows/browser/ms07_017_ani_loadimage_chunksize                                  2007-03-28       great      No     Windows ANI LoadAniIcon() Chunk Size Stack Buffer Overflow (HTTP)
+   79    \_ target: (Automatic) IE6, IE7 and Firefox on Windows NT, 2000, XP, 2003 and Vista     .                .          .      .
+   80    \_ target: IE6 on Windows NT, 2000, XP, 2003 (all languages)                            .                .          .      .
+   81    \_ target: IE7 on Windows XP SP2, 2003 SP1, SP2 (all languages)                         .                .          .      .
+   82    \_ target: IE7 and Firefox on Windows Vista (all languages)                             .                .          .      .
+   83    \_ target: Firefox on Windows XP (English)                                              .                .          .      .
+   84    \_ target: Firefox on Windows 2003 (English)                                            .                .          .      .
+  ```
+
+
+  "Metasploit's Firefox exploit modules target versions 1.5–17, all of which predate modern security mitigations including sandboxing, ASLR, and Content Security Policy. A modern Firefox on Linux is not vulnerable to any available public Metasploit browser exploit, demonstrating that browser vendors have significantly hardened attack surfaces over the past decade."
