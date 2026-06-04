@@ -1,4 +1,4 @@
-# htb-writeups
+# Hack the Box: Write Ups
 
 Writeups from [Hack The Box](https://www.hackthebox.com/) — Academy modules, machines, CTF challenges, and the occasional thing that did not fit anywhere else. Companion to the from-scratch labs in [security-labs](https://github.com/tgrahamcodes/security-labs) and the portfolio at [tgraham.dev](https://tgraham.dev).
 
