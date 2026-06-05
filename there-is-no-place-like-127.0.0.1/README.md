@@ -122,6 +122,48 @@ SCA grades the Mac against a policy baseline, loading the macOS profiles, and te
 
 The Mac also runs Lynis on a cron, auditing itself on a schedule, and the results feed back to Wazuh alongside everything else. The endpoint quietly grades itself overnight and leaves the homework on the manager's desk by morning. Real-time detection rules catch what is happening *now*; the Lynis cron is the slow, scheduled second opinion on how the box is holding up over time.
 
+### Teaching the Manager to Read rkhunter, Lynis, and ClamAV
+
+The manager box does not run a Wazuh agent on itself yet, but it does run three security tools locally — rkhunter, Lynis, and ClamAV — and there is no reason their findings should die in a logfile nobody reads. So I pointed the manager's own logcollector at them. A `localfile` block per tool is enough to get the raw lines flowing; the work was in making Wazuh say something *useful* about them once they arrived.
+
+```xml
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/log/rkhunter.log</location>
+</localfile>
+
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/log/lynis.log</location>
+</localfile>
+
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/log/clamav/clamav.log</location>
+</localfile>
+```
+
+![The three security tools wired into the manager's logcollector, and the alerts they produce](screenshots/soc-lab-rules-log-injest.png)
+
+Getting the lines in is the easy half. The interesting half is that out of the box, these three are either silent or impossibly loud, and neither is what you want.
+
+**ClamAV** was the satisfying one. ClamAV already has a stock Wazuh decoder, so a detection comes through on its own — at level 8, parsed from the daemon's events on the journal. Level 8 is a perfectly reasonable "huh, a virus" and a perfectly easy thing to scroll past at two in the morning. A malware detection on a box I own should not be a thing I *scroll past*. So I wrote a rule that watches the scan log directly and escalates any `FOUND` to level 12, the same tier as a Kerberoast or a `/etc/shadow` edit, because a live malware hit and a credential attack deserve the same adrenaline. I proved it with the EICAR test string — the harmless industry-standard fake signature — and watched both fire at once: the stock decoder's level 8 from the journal, and my level 12 from the logfile. Belt and suspenders, with the suspenders set to yell.
+
+```xml
+<rule id="100301" level="12">
+  <match>FOUND</match>
+  <location>/var/log/clamav/clamav.log</location>
+  <description>ClamAV: Malware detected in scan log</description>
+  <group>virus,pci_dss_10.6.1,</group>
+</rule>
+```
+
+**Lynis** was the opposite problem: too eager. A single audit produced zero warnings and forty-five suggestions, and a SOC that throws forty-five medium-priority alerts every time a box audits itself is a SOC you stop looking at by Thursday. The fix is triage built into the rule, not bolted on after. Warnings — the actual *findings* — fire at level 9, loud enough to notice and rare enough to mean something. Suggestions — the hardening backlog, the "you could also" pile — drop to level 3, logged and searchable but sitting quietly below the threshold that interrupts anyone. Alert on the signal, archive the noise. That distinction is the whole job; a tool that cannot tell the two apart is just a louder logfile.
+
+**rkhunter** taught the lesson it always teaches, which is that the analyst is the detection. On its first scheduled run it flagged a change to `/etc/passwd` and raised a warning, which is exactly what it is supposed to do and exactly the kind of alert that gets reflexively dismissed. So I treated it like a real one: pulled the log, read what actually changed, and confirmed it lined up with package installs I had done myself that day. Authorized change, benign. *Then* I re-baselined with `--propupd` to bless the new known-good state — and not a second before, because re-baselining first and reading second is how you cheerfully sign off on the thing that just rooted you. rkhunter does not detect rootkits so much as detect *change*; deciding whether a change is yours is the part with my name on it.
+
+Three tools, three completely different shapes of wrong out of the box — too quiet, too loud, and "technically correct but easily ignored" — and three different rule-level decisions to fix each. That is the unglamorous middle of detection engineering: not writing the clever rule that catches the exotic attack, but tuning the boring sources so the dashboard is worth looking at on a normal day.
+
 ### Sysmon on the Windows Boxes
 
 Out of the box, a Windows Wazuh agent ships the Security, System, and Application event logs. Useful, but thin. The good stuff, the process trees, the network connections, the registry writes, comes from Sysmon. Both DC01 and DESKTOP42 run Sysmon with Olaf Hartong's modular config, which has the pleasant side effect of tagging every event with the MITRE ATT&CK technique it maps to. The agent reads the Sysmon channel right alongside the Security log and ships both. When an attack runs later in this writeup, that ATT&CK tagging is why it shows up labeled rather than as a wall of raw event IDs.
@@ -242,7 +284,10 @@ The custom ruleset lives in `local_rules.xml` and is built around the tooling an
 | 100107 | Access to `/root` directory | 10 |
 | 100108 | Kernel module loaded/unloaded | 12 |
 | 100109 | Exploitation tool executed | 10 |
+| 100111 | Lynis security warning | 9 |
+| 100112 | Lynis hardening suggestion | 3 |
 | 100200 | Kerberoasting (TGS request for an SPN user account) | 12 |
+| 100301 | ClamAV malware detection | 12 |
 
 It is not a coincidence that this list reads like a table of contents for the other labs. The wireless lab's tooling, the exploit-dev lab's payloads, the AD lab's credential attacks, this is the SOC learning to recognize the things I already know how to do. Building the detection for an attack you understand from the offensive side is the whole point of going purple.
 
@@ -291,6 +336,8 @@ The fix is rule 100200, and the trick is in one field. The rule fires on 4769 on
 </group>
 ```
 
+![Writing rule 100200 into local_rules.xml](screenshots/soc-lab-rules-kerberoas.png)
+
 With the rule in place, I re-ran the roast and watched it land in real time, a level 12 alert naming `sqlservice` as the targeted account.
 
 ![Rule 100200 firing as the roast runs](screenshots/soc-lab-kerberoast-freakout.png)
@@ -315,13 +362,12 @@ What exists right now is a working SOC built out of a router, a desktop, and a l
 
 It is not enterprise. It was never trying to be. It is a real detection environment I built, secured, and instrumented well enough to watch myself attack it, which is the entire point of every other lab in this portfolio.
 
-### Still On the List
+And it is done. Not "done for now," not "done until I think of something" — the thing I set out to build exists, runs, and has already caught a real attack. The router is a sensor, the endpoints report in, the manager correlates, the custom rules fire, and the whole stack survives a reboot without me babysitting it. A lab built to do labs, finally finished enough to go do them.
 
-- Get an agent running on the Ubuntu Server host itself.
-- Run a credentialed vulnerability scan across the subnet and pull the findings into Wazuh.
-- Segment the lab onto its own VLAN, with a single permitted flow out to the manager, and re-test detection against the segmented topology.
-- Point an adversary emulation framework at the whole thing and measure exactly what this SOC catches and what slips by.
+### Someday, a Bigger Tier
 
-That last one is the sequel. The defense is built, the detections are written, and one of them has already caught a real attack. Next we find out how good the rest of them are.
+There is a more ambitious version of this somewhere down the road — its own VLAN with a single permitted flow out to the manager, a credentialed vuln scan feeding findings straight into Wazuh, an agent finally running on the manager's own host, and an adversary-emulation framework pointed at the whole thing to measure exactly what this SOC catches and what quietly walks past it. That is a real project, a whole additional tier of defense and instrumentation, and it is honestly *months* out. The detections are written; the next phase is grading them, and grading takes a different kind of patience than building.
 
-There is no place like 127.0.0.1, and now there is something living there worth coming home to.
+So that is not a cliffhanger. It is a someday. For now the defense stands on its own, and the only thing it is waiting on is me having a free weekend that does not get eaten by a font config.
+
+There is no place like 127.0.0.1 — and now there is something living there worth coming home to. It does not sleep, it does not forget, and it has notably better uptime than I do.
