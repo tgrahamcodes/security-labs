@@ -12,7 +12,7 @@ This is the main repo for the labs I have been working on tgraham.dev
 | [Thank You for Your Service (Account)](./thank-you-for-your-service(account)) | Active Directory Fun | ✅ Complete | AD, kerberoasting, lateral movement |
 | [Four Frames and a Funeral](./four-frames-and-a-funeral) | Wireless Attacks |  🔄 In Progress | aircrack, airodump, hashcat |
 | [Guilty Until Proven Innocent](./guilty-until-proven-innocent) | Binary Analysis | ✅ Complete | malware analysis, OSINT, RE |
-| [You Had Me at alert()](./you-had-me-at-alert()) | XSS and BeEF | 🔄 In Progress | XSS, session hijacking |
+| [You Had Me at alert()](./you-had-me-at-alert()) | XSS and BeEF | ✅ Complete | XSS, session hijacking |
 | [No Source, No Problem](./no-source-no-problem) | Digital Forensics | 🔒 Coming soon... | IDA/Ghidra, Volatility
 | [The Unallocated Truth](./the-unallocated-truth) | Digital Forensics | 🔒 Coming soon... | Autopsy, and disk stuff
 | [There is No Place Like 127.0.0.1](./there-is-no-place-like-127.0.0.1) | New Lab Setup | ✅ Complete | openwrt, rkhunter, clamav, wireguard, wazuh, and more!  |
