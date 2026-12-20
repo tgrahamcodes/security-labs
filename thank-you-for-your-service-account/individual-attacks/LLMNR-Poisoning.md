@@ -1,8 +1,6 @@
-# **First Attack: LLMNR Poisoning**
+# LLMNR Poisoning
 
 ---
-
-### **Tools Used:** Responder, Hashcat, CrackMapExec
 
 &nbsp;
 
@@ -15,7 +13,7 @@ Responder:
 
 &nbsp;
 
-# Step 1: Responder (LLMNR Poisoning)
+# Conduct LLMNR Poisoning using Responder
 
 ![Responder Capture](../screenshots/responder-hash.png)
 
@@ -31,7 +29,7 @@ This command runs Responder and redirects stdout to a file so the captured hash 
 
 &nbsp;
 
-# Step 2: Hashcat (Cracking the NTLMv2 Hash)
+# Cracking the NTLMv2 Hash using Hashcat
 
 ```bash
 hashcat -m 5600 hashes.txt /usr/share/wordlists/rockyou.txt
@@ -45,7 +43,7 @@ Hashcat is a GPU-accelerated password cracking tool. The `-m` argument specifies
 
 &nbsp;
 
-# Step 3: CrackMapExec (Validating Credentials)
+# Validating Credentials using CrackMapExec
 
 ```bash
 crackmapexec smb 192.168.91.129 -u j.smith -p Welcome1
@@ -59,4 +57,12 @@ CrackMapExec can also be used for password spraying across multiple accounts or 
 
 ---
 
-&nbsp;
+## Detection
+Mitre number
+-
+-
+-
+
+## Mitigation
+- 
+- 

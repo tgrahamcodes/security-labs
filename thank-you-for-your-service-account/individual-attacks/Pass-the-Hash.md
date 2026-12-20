@@ -16,3 +16,13 @@ Another method:
 ## Success
 
 The WMIEXEC method worked successfully. We now have a shell as the administrator on the Domain Controller.
+
+## Detection
+Mitre number
+-
+-
+-
+
+## Mitigation
+- 
+- 

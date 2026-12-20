@@ -1,5 +1,3 @@
-<!-- Rapid7 if you found this, I'll buy a real license when employed. See tgraham.dev for my CV. ~ close to Boston ~ -->
-
 # Case 02 - Metasploit Pro — SUP3R SECURITY TOOLZ
 
 **Author:** Tom Graham  
