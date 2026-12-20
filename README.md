@@ -17,15 +17,6 @@ A collection of hands-on security research labs covering application security, p
 | [Guilty Until Proven Innocent](./guilty-until-proven-innocent/) | Binary Triage & Software Supply Chain | Static analysis, antivirus findings, software provenance, risk assessment |
 | [Four Frames and a Funeral](./four-frames-and-a-funeral/) | Wireless Security | WPA2 handshake research documented; password recovery result pending verification |
 
-## Future Research
-
-These projects are planned and are not presented as completed work.
-
-| Lab | Category | Planned Topics |
-|---|---|---|
-| [No Source, No Problem](./no-source-no-problem/) | Reverse Engineering & Memory Forensics | Ghidra, IDA, Volatility |
-| [The Unallocated Truth](./the-unallocated-truth/) | Digital Forensics | Autopsy, disk analysis, unallocated space |
-
 ## Training & Writeups
 
 [Hack The Box writeups](./htb-writeups/) — training notes and exercises, maintained separately from the independent research labs. Publish only material permitted by the platform's disclosure rules.
