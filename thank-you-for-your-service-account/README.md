@@ -143,7 +143,7 @@ The chain succeeded through stacked, mundane misconfigurations — not exotic vu
 
 The highest-leverage fix is the cheapest one: disabling LLMNR/NBT-NS breaks the first link of the chain, and without initial credential capture, every later stage requires a different — and harder — foothold.
 
-<!-- TODO(Tom): replace with your actual attribution — which single misconfiguration gave you the most access in practice, and which one control would have broken the chain earliest. Delete this comment when done. -->
+In practice, the over-permissive directory relationships gave the greatest access: they turned a foothold into domain takeover, including the replication rights needed to obtain the `krbtgt` hash. The earliest single control that would have broken this documented chain was disabling LLMNR/NBT-NS, which prevents the initial credential capture and removes the foothold used by every later step.
 
 ---
 

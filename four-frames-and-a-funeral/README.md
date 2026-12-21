@@ -5,7 +5,7 @@
 **Author:** Tom Graham  
 **Platform:** Linux  
 **Target:** Dedicated NETGEAR lab router configured for WPA2-Personal  
-**Series:** Security Research Portfolio — tgraham.dev  
+**Series:** Security Research Portfolio — [tgraham.dev](https://tgraham.dev)  
 **Status:** Complete
 
 ## Overview
@@ -43,7 +43,7 @@ Capturing authentication traffic is not, by itself, proof that a password has be
 | Wireshark | Protocol and packet analysis |
 | Wifite | Automated wireless auditing comparison |
 
-Monitor mode allows a compatible adapter to observe wireless frames without being associated with the access point. Packet injection is a separate hardware and driver capability.
+Monitor mode allows a compatible wireless adapter to observe frames without being associated with the access point. Packet injection is a separate hardware and driver capability.
 
 ![Wireless adapter monitor-mode setup](./screenshots/start-monitor-interface.png)
 
@@ -71,13 +71,15 @@ This information was used to identify the lab target and focus subsequent captur
 
 The WPA2 four-way handshake establishes session keys between a wireless client and an access point. Its EAPOL-Key exchanges demonstrate possession of the underlying key material without transmitting the plaintext Wi-Fi passphrase.
 
-The capture process used `airmon-ng` to enable monitor mode and `airodump-ng` to observe the target network's wireless traffic. Authentication activity was captured during client reconnection.
+The exchange uses nonces and message integrity checks to derive and confirm the Pairwise Transient Key (PTK). The four messages collectively establish that both sides possess the necessary key material.
+
+The capture process used `airmon-ng` to enable monitor mode and `airodump-ng` to observe the target network's wireless traffic. Authentication activity was captured during an authorized client's reconnection.
 
 EAPOL frames corresponding to the WPA2 four-way handshake were successfully captured. The packet capture was then examined in Wireshark to inspect the authentication exchange.
 
 ![Wireless handshake evidence in Wireshark](./screenshots/handshake-a-wireshark.png)
 
-The important distinction is that capturing a handshake does not reveal the passphrase directly. It provides authentication material that can be used in an offline password audit.
+The important distinction is that capturing a handshake does not reveal the passphrase directly. It provides authentication material that can be used to validate candidate passphrases through an offline password audit.
 
 ---
 
@@ -95,6 +97,8 @@ The wordlist approach illustrates how manufacturer-associated password patterns 
 
 This was a password-guessing result, not a cryptographic break of WPA2. Recovery depended on the candidate passphrase being represented by the tested wordlist.
 
+The recovered passphrase is intentionally omitted from this report.
+
 ### Automated Comparison with Wifite
 
 After completing the manual assessment with the Aircrack-ng suite, the process was repeated using Wifite.
@@ -104,6 +108,8 @@ Wifite provided an automated approach to wireless reconnaissance and auditing. R
 ![Wifite lab screenshot](./screenshots/wifite.png)
 
 The exercise demonstrated that the same lab objective could be approached through both a manual workflow and an automated tool.
+
+The comparison also highlighted the distinction between understanding and controlling individual testing steps versus relying on an automated interface to orchestrate them.
 
 ---
 
@@ -123,7 +129,9 @@ The exercise demonstrated that the same lab objective could be approached throug
 
 The assessment demonstrated that a captured WPA2 four-way handshake can provide the material needed for offline password auditing. The successful recovery highlighted the risks associated with predictable passphrases.
 
-Raw captures, password-auditing artifacts, and network identifiers should not be published without review and sanitization. Public evidence should exclude unrelated devices, credentials, and authentication material.
+The result is specific to the tested network and candidate wordlist. It does not establish that every NETGEAR default passphrase is predictable or that every WPA2-Personal network is susceptible to recovery using the same candidate list.
+
+Raw captures, password-auditing artifacts, and network identifiers should not be published without review and sanitization. Public evidence should exclude unrelated devices, credentials, authentication material, and the recovered passphrase.
 
 ---
 
@@ -141,7 +149,9 @@ Potential indicators include:
 
 An important limitation is that offline password auditing happens outside the access point. Once authentication material has been captured, subsequent password guessing may generate no additional wireless traffic. Network-side monitoring alone may therefore not reveal the offline attack.
 
-These are proposed detection opportunities, not detections validated by this lab.
+These are proposed detection opportunities, not detections validated by this lab. The exercise focused on authentication capture and password auditing rather than implementing a wireless intrusion detection system.
+
+---
 
 ## Mitigation
 
@@ -157,6 +167,8 @@ The following measures help reduce exposure to wireless password attacks:
 
 PMF can reduce exposure to certain forged management-frame attacks, but it does not prevent passive observation of all wireless traffic. Strong passphrases remain essential on WPA2-Personal networks.
 
+---
+
 ## Conclusion
 
 This project examined WPA2-Personal authentication at the protocol level, from monitor-mode reconnaissance and handshake capture through offline password auditing.
@@ -164,6 +176,8 @@ This project examined WPA2-Personal authentication at the protocol level, from m
 The assessment successfully captured the four-way handshake, recovered the lab network's passphrase using a dictionary-based attack, and repeated the exercise with Wifite for comparison.
 
 The central finding is that WPA2 security depends heavily on passphrase quality. A predictable default password can undermine an otherwise sound encryption configuration when an attacker obtains the authentication material needed for offline guessing.
+
+The exercise also reinforced an important distinction in wireless security testing: obtaining authentication material and successfully recovering a passphrase are two separate outcomes. Both matter when evaluating the practical security of a WPA2-Personal deployment.
 
 Four frames are interesting. A verified finding is better.
 

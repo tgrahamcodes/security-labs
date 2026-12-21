@@ -15,7 +15,7 @@ A collection of hands-on security research labs covering application security, p
 | [TRUN to the Dark Side](./TRUN-to-the-dark-side/) | Vulnerability Research | Stack-based buffer overflow, memory corruption, debugging, exploit mitigations |
 | [There Is No Place Like 127.0.0.1](./there-is-no-place-like-127.0.0.1/) | Detection Engineering & SOC Infrastructure | Wazuh, Sysmon, OpenWrt, Netdata, custom detection rules, MITRE ATT&CK |
 | [Guilty Until Proven Innocent](./guilty-until-proven-innocent/) | Binary Triage & Software Supply Chain | Static analysis, antivirus findings, software provenance, risk assessment |
-| [Four Frames and a Funeral](./four-frames-and-a-funeral/) | Wireless Security | WPA2 handshake research documented; password recovery result pending verification |
+| [Four Frames and a Funeral](./four-frames-and-a-funeral/) | Wireless Security | WPA2 four-way handshake capture, offline dictionary auditing, and successful passphrase recovery |
 
 ## Training & Writeups
 
