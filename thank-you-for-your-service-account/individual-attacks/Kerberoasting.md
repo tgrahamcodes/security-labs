@@ -56,6 +56,7 @@ With the cracked service account password, an attacker can authenticate as that 
 
 ## Detection
 **MITRE ATT&CK:** T1558.003
+
 - Event ID 4769 — abnormal volume of TGS requests from a single workstation
 
 - Ticket encryption type matters: RC4 (0x17) cracks cheap, AES (0x12) resists offline guessing

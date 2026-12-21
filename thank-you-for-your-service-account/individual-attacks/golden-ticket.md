@@ -36,8 +36,7 @@ impacket-ticketer -nthash 46e32 -domain-sid S-1-5-21-5 -domain corp.local admini
 
 ## Results
 
-The ticket was forged successfully — `administrator.ccache` was written and a valid ticket structure was signed with the krbtgt material. However, when executed against the domain, Kerberos protections in **Windows Server 2022 prevented the ticket from
-being used**.
+The ticket was forged successfully — `administrator.ccache` was written and a valid ticket structure was signed with the krbtgt material. However, when executed against the domain, Kerberos protections in **Windows Server 2025 prevented the ticket from being used**.
 
 This is a meaningful defensive shift: older lab guides (and most tutorials online) assume forged tickets will validate. Modern Windows Server builds enforce stricter PAC validation and ticket checks, so Golden Tickets forged from a compromised krbtgt
 hash no longer execute against current domain controllers as reliably as they once did.

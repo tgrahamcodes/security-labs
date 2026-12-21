@@ -1,6 +1,6 @@
-# Thank you, for your service (account)
+# Thank you, for your service, account
 
-### A full Active Directory attack chain, from broadcast poisoning to golden ticket
+## A full Active Directory attack chain, from broadcast poisoning to golden ticket
 
 ## Table of Contents
 
@@ -41,7 +41,7 @@ Each technique has its own writeup with full methodology, evidence, detection, a
 |       Active Directory Network       |
 |                                      |
 |   +---------------------------+      |
-|   | Windows Server 2022       |      |
+|   | Windows Server 2025       |      |
 |   | Domain Controller         |      |
 |   | Domain: corp.local        |      |
 |   | DNS / AD DS               |      |
@@ -59,7 +59,7 @@ Each technique has its own writeup with full methodology, evidence, detection, a
 
 | System            | Operating System    | Role                        | IP Address     |
 |-------------------|---------------------|-----------------------------|----------------|
-| Domain Controller | Windows Server 2022 | Active Directory / DNS      | 192.168.91.129 |
+| Domain Controller | Windows Server 2025 | Active Directory / DNS      | 192.168.91.129 |
 | Workstation       | Windows 11 Pro      | Domain User Host            | 192.168.91.130 |
 | Attacker          | Parrot Security OS  | Penetration Testing Machine | 192.168.91.128 |
 
