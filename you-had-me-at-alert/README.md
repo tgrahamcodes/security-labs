@@ -84,7 +84,7 @@ No independently identified screenshot is available for this finding in the prov
 
 **Objective:** Evaluate browser-mediated network visibility.
 
-**Finding:** The testing module reported ports 80 and 3306 as open and returned a list of 112 hostnames. These observations were not independently validated in the supplied notes. They do not establish database compromise or a bypass of network segmentation.
+**Finding:** The testing module reported ports 80 and 3306 as open and returned a list of 112 houtname. These observations were not independently validated in the supplied notes. They do not establish database compromise or a bypass of network segmentation.
 
 Browser-mediated requests remain subject to network reachability and applicable browser security controls.
 

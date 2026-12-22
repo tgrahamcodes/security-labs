@@ -9,7 +9,7 @@
 **Status:** Complete — historical lab implementation
 
 > **Scope:** Every device in this write-up is mine, sitting in my home, on a network I control. Nothing here is pointed at anything I do not own. The only thing under attack in this lab is my own free time.
->
+
 > This report documents the environment at the time of testing, not my current production home network. Subsequent infrastructure changes are separate projects.
 
 ## Table of Contents
@@ -173,8 +173,8 @@ Getting the lines in is the easy half. The interesting half is deciding which on
 **ClamAV** was the satisfying one. Its stock Wazuh detection fired at level 8 in my setup. I added a custom rule for malware findings in the scan log, rated at level 12. I proved both alert paths with the harmless EICAR antivirus test signature: the stock alert from the journal and the custom alert from the logfile. Belt and suspenders, with the suspenders set to yell.
 
 ```xml
-<rule id="100301" level="12">
-  <match>FOUND</match>
+<rule id="100113" level="12">
+  <match>FOUND$</match>
   <location>/var/log/clamav/clamav.log</location>
   <description>ClamAV: Malware detected in scan log</description>
   <group>virus,pci_dss_10.6.1,</group>
@@ -297,10 +297,10 @@ A SOC that has never fired an alert is a screensaver. Wazuh ships with a general
 | 100107 | Access to `/root` | 10 |
 | 100108 | Kernel module load/unload | 12 |
 | 100109 | Exploitation tool execution | 10 |
-| 100111 | Lynis security warning | 9 |
-| 100112 | Lynis hardening suggestion | 3 |
-| 100200 | Possible Kerberoasting activity | 12 |
-| 100301 | ClamAV malware detection | 12 |
+| 100110 | Lynis security warning | 9 |
+| 100111 | Lynis hardening suggestion | 3 |
+| 100112 | Possible Kerberoasting activity | 12 |
+| 100113 | ClamAV malware detection | 12 |
 
 These are the original configured priorities, not measured incident probabilities. Tool execution and sensitive file activity may have legitimate explanations. The table documents intended coverage; it does not claim that every rule was independently tested or that it detects all variants of the corresponding behavior.
 
@@ -324,13 +324,13 @@ The observed ticket used AES256 encryption (Kerberos encryption type 18, or `0x1
 
 A Kerberos service ticket request is recorded on the domain controller as Windows Security Event 4769 when the relevant auditing is enabled. This event occurs during legitimate domain activity, so alerting on every 4769 would be pure noise. In the initial test, the event reached Wazuh but did not generate the custom alert I wanted.
 
-I created rule 100200 to identify a subset of ticket requests based on service account naming and ticket encryption type, mapping the alert to **MITRE ATT&CK T1558.003 — Kerberoasting**, under Credential Access.
+I created rule 100112 to identify a subset of ticket requests based on service account naming and ticket encryption type, mapping the alert to **MITRE ATT&CK T1558.003 — Kerberoasting**, under Credential Access.
 
-![Rule 100200 in local_rules.xml](screenshots/soc-lab-rules-kerberoas.png)
+![Rule 100112 in local_rules.xml](screenshots/soc-lab-rules-kerberoas.png)
 
 With the rule in place, I repeated the controlled test and observed a level 12 alert identifying `sqlservice`.
 
-![Rule 100200 firing during the controlled test](screenshots/soc-lab-kerberoast-freakout.png)
+![Rule 100112 firing during the controlled test](screenshots/soc-lab-kerberoast-freakout.png)
 
 The event included the reporting domain controller, the source address, the targeted service account, and the AES256 encryption type. This is the raw material a real triage starts from.
 
